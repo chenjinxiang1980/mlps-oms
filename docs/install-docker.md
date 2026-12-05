@@ -1,8 +1,8 @@
 # 一键安装（Docker / openEuler）
 
-适用于全新 x86_64 Linux 服务器，从零安装可登录的等保运维管理系统（Docker + MySQL + 应用）。
+适用于全新 x86_64 Linux 服务器，从零安装可登录的等保运维管理系统（Docker + MySQL + 应用）。当前版本 **1.3.6**。
 
-> 最终用户不需要 Go、Node.js/npm，也不需要源码。只需 Docker 环境 + 在线镜像源，或与 `install.sh` 同目录的镜像 tar。
+> 最终用户不需要 Go、Node.js/npm，也不需要源码。只需 Docker 环境 + 华为云 SWR，或与 `install.sh` 同目录的镜像 tar。
 
 ---
 
@@ -17,7 +17,7 @@
 | 端口 | 8090（应用）；514/udp（如启用 Syslog 接收）；3306 仅绑定 127.0.0.1；启用 TLS 时 8443 |
 | 目录 | 默认 `/opt/mlps-oms`；自定义 `--install-dir` 时父目录必须已存在 |
 | 容器 | Docker Engine 20.10+ 与 Compose v2；未安装时在线路径会尝试自动补齐 |
-| 网络 | 在线路径需可达 GHCR 或华为云 SWR；离线路径不需要外网 |
+| 网络 | 在线路径需可达华为云 SWR；离线路径不需要外网 |
 
 ---
 
@@ -31,30 +31,32 @@ sudo curl -fsSL -o install.sh \
 sudo bash install.sh --image-source swr
 ```
 
-国外网络可将下载地址替换为 GitHub raw，并使用 `--image-source ghcr`：
+从 GitHub 下载脚本时，镜像仍从华为云 SWR 拉取：
 
 ```bash
 sudo curl -fsSL -o install.sh \
   https://raw.githubusercontent.com/chenjinxiang1980/mlps-oms/main/deploy/install/install.sh
-sudo bash install.sh --image-source ghcr
+sudo bash install.sh --image-source swr
 ```
 
 说明：
 
+- 1.3.6 起应用镜像仅发布在华为云 SWR，默认安装版本为 **1.3.6**。
 - `install.sh` 已内嵌基线快照，不需要再下载 baseline 相关文件。
-- `--image-source` 取值：`swr`（华为云，国内推荐）、`ghcr`（GitHub）、`local`（本地 tar）；不指定时自动探测。
+- `--image-source` 取值：`swr`（华为云，默认且推荐）、`local`（本地 tar）；旧版本可显式使用 `ghcr`。
+- 安装完成后会校验 `/api/health` 返回的版本号必须为 `1.3.6`，不一致会中止并打印容器日志。
 - `bash install.sh --help` 可查看全部参数与内嵌基线信息。
 
 ---
 
 ## 3. 离线安装（内网首选）
 
-在可联网的机器上导出镜像：
+在可联网的机器上导出 1.3.6 镜像：
 
 ```bash
-docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:<版本>
-docker tag  swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:<版本> mlps-oms:<版本>
-docker save mlps-oms:<版本> | gzip -1 > mlps-oms-<版本>.tar.gz
+docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6
+docker tag  swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6 mlps-oms:1.3.6
+docker save mlps-oms:1.3.6 | gzip -1 > mlps-oms-1.3.6.tar.gz
 
 docker pull mysql:8.0
 docker save mysql:8.0 | gzip -1 > mysql-8.0.tar.gz
@@ -64,11 +66,11 @@ docker save mysql:8.0 | gzip -1 > mysql-8.0.tar.gz
 
 ```bash
 ls
-# install.sh  mlps-oms-<版本>.tar.gz  mysql-8.0.tar.gz
+# install.sh  mlps-oms-1.3.6.tar.gz  mysql-8.0.tar.gz
 sudo bash install.sh --mode offline
 ```
 
-- 安装器会自动发现同目录镜像 tar 并导入；也可用 `--image-tar`、`--mysql-tar` 显式指定。
+- 安装器会自动发现同目录镜像 tar 并导入，默认按 **1.3.6** 安装；也可用 `--version 1.3.6` 显式指定。
 - 目标机未安装 Docker 时，请先安装 Docker Engine 与 Compose v2，或使用发布方提供的离线 RPM 包。
 - 内网环境不需要访问任何外部镜像仓库。
 
@@ -81,69 +83,57 @@ sudo bash install.sh --mode offline
 
 ```bash
 curl -fsS http://127.0.0.1:8090/api/health
+# 应包含 "version":"1.3.6"
 ```
 
-- 初始管理员账号与一次性口令由安装器生成，安装结束时**只打印一次**，同时写入安装目录下的 `.env`（权限 600）。
-- **首次登录必须立即修改口令**；改密后 `.env` 中的一次性口令失效。
-- 默认 compose 项目为 `drill`；多实例安装时用 `--project` 区分项目名。
+- 初始管理员账号：`admin`、`platformadmin`；一次性口令在安装结束时只打印一次，并写入 `/opt/mlps-oms/.env`（权限 600）。首次登录必须立即修改。
+- 改密后 `.env` 中的一次性口令失效；未改密前可用 `sudo bash install.sh --show-secrets` 再次打印。
 
 ---
 
-## 5. TLS（对外访问必须）
+## 5. 已安装过：重装还是升级
 
-面向非本机访问时必须启用 HTTPS，二选一：
-
-1. **应用内 HTTPS**：安装时指定 `--tls-cert` 与 `--tls-key`，或设置 `TLS_ENABLED=true` 等变量。
-2. **反向代理卸载**：应用保持明文 8090，仅监听本机，由 Nginx/Caddy 终止 TLS。
-
-反向代理样例：
-
-- Nginx：[deploy/linux/nginx-mlps-oms.conf](../deploy/linux/nginx-mlps-oms.conf)
-- Caddy：[deploy/linux/Caddyfile.example](../deploy/linux/Caddyfile.example)
-
-无论哪种方式，都应将实际代理来源网段写入 `TRUSTED_PROXIES`，否则审计日志记录的是代理地址而非真实客户端地址。
-
----
-
-## 6. 重装与升级
-
-安装目录已存在且非空时，安装器会直接停止，不会覆盖数据。
-
-- **不保留数据重装**（不可逆）：
+安装器检测到安装目录已存在且非空时会直接停止（退出码 28），不会覆盖数据。
 
 ```bash
+# A. 不保留数据：删除原目录、容器与数据卷后重装（交互输入 DELETE）
 sudo bash install.sh --reinstall
-# 非交互环境：sudo bash install.sh --reinstall --confirm DELETE
+
+# 非交互环境必须显式提供确认词
+sudo bash install.sh --reinstall --confirm DELETE
+
+# B. 保留数据：使用升级工具（自动备份 → 迁移 → 重建 app → 校验，失败回滚）
+sudo bash deploy/upgrade/upgrade.sh --to 1.3.6 --dir /opt/mlps-oms
 ```
 
-- **保留数据升级**：使用升级工具，详见[升级指南](upgrade.md)。
-
-```bash
-sudo bash deploy/upgrade/upgrade.sh --to <目标版本> --dir /opt/mlps-oms
-```
+升级工具的获取与完整说明见[升级指南](upgrade.md)。
 
 ---
 
-## 7. Syslog 接收（可选）
+## 6. 常用参数
 
-如接入安全设备 Syslog：
-
-- 安装器会在 `.env` 写入 `SIP_SYSLOG_ENABLED`、`SIP_SYSLOG_PORT`、`SIP_SYSLOG_BIND` 等默认值，页面配置优先。
-- 在防火墙放行对应 UDP/TCP 端口，仅允许安全设备来源访问。
-- 在“系统设置 → 安全设备接入”中填写监听地址、端口与允许来源后启用。
-
----
-
-## 8. 常见问题
-
-| 现象 | 排查 |
+| 参数 | 说明 |
 |---|---|
-| 8090 被占用 | `ss -lntp | grep 8090`，更换 `--port` 或释放端口 |
-| 镜像拉取失败 | 检查到 SWR/GHCR 的网络；内网改用离线 tar |
-| 容器未 healthy | `docker compose -f <安装目录>/docker-compose.yml ps`，查看 mysql/app 日志 |
-| 健康检查失败 | `curl -v http://127.0.0.1:8090/api/health`，确认 MySQL 已就绪 |
-| 忘记初始口令 | 未改密前可用 `sudo bash install.sh --show-secrets`；已改密需走找回流程 |
-| 安装目录已存在 | 安装器不会覆盖；升级用 `deploy/upgrade/upgrade.sh`，重装用 `--reinstall` |
-| 上传失败 | 检查磁盘空间与 `UPLOAD_MAX_MB`，反向代理同步调整 `client_max_body_size` |
+| `--mode auto\|online\|offline` | 安装来源；默认 auto（同目录有镜像 tar 时走离线） |
+| `--image-source swr\|local\|ghcr` | 镜像来源；1.3.6 默认 `swr` |
+| `--version <版本>` | 覆盖版本号；默认 `1.3.6` |
+| `--install-dir <目录>` | 安装目录，默认 `/opt/mlps-oms` |
+| `--port <端口>` | 应用 HTTP 端口，默认 8090 |
+| `--mysql-port <端口>` | MySQL 端口，默认 3306（仅绑定 127.0.0.1） |
+| `--project <名称>` | compose 项目名，默认 `drill` |
+| `--tls-cert <文件> --tls-key <文件>` | 启用应用内 HTTPS |
+| `--snapshot <文件>` | 覆盖内嵌基线快照 |
+| `--show-secrets` | 打印尚未修改的初始口令 |
+| `--reinstall --confirm DELETE` | 删除原安装与数据卷后重装 |
 
-更多问题见 [运维手册](operations.md) 与 Gitee Wiki：<https://gitee.com/habeas/mlps-oms/wiki>
+---
+
+## 7. 故障处置
+
+| 现象 | 排查方向 |
+|---|---|
+| 镜像拉取失败 | 确认可访问 `swr.cn-east-3.myhuaweicloud.com`；内网改用离线 tar |
+| 健康检查版本不是 1.3.6 | 查看 `docker compose logs app`；确认拉取的是 `mlps-oms:1.3.6` |
+| 安装目录已存在（退出码 28） | 升级用 `deploy/upgrade/upgrade.sh`；确需重装用 `--reinstall` |
+| 登录失败 | 使用安装结束时打印的初始口令；确认尚未改密 |
+| Docker 未安装且离线资源无 RPM | 先安装 Docker Engine + Compose v2 后重跑 |

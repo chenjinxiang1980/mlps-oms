@@ -1,6 +1,6 @@
 # 升级指南（容器部署）
 
-适用于使用 Docker Compose 部署的等保运维管理系统。升级工具位于 `deploy/upgrade/`，通过目标镜像内置的迁移器完成数据库升级，**不需要源码**。
+适用于使用 Docker Compose 部署的等保运维管理系统。升级工具位于 `deploy/upgrade/`，通过目标镜像内置的迁移器完成数据库升级，**不需要源码**。当前目标版本 **1.3.6**。
 
 ---
 
@@ -12,8 +12,8 @@
 sudo bash deploy/upgrade/upgrade.sh --status --dir /opt/mlps-oms
 ```
 
-2. 完成一次全量备份，并确认备份文件可读。
-3. 确认目标镜像已发布且可拉取（在线）或已导入（离线）。
+2. 完成一次全量备份，并确认备份文件可读（升级工具也会在迁移前自动备份）。
+3. 确认目标镜像 `swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6` 已发布且可拉取（在线）或已导入（离线）。
 4. 预留维护窗口；升级期间应用会短暂停止。
 
 依赖：`bash`、`docker 20.10+`、`docker compose v2.20+`、`python3`、`flock`、`sha256sum`、`gzip`、`awk`。
@@ -24,10 +24,10 @@ sudo bash deploy/upgrade/upgrade.sh --status --dir /opt/mlps-oms
 
 ```bash
 # 只检查并打印计划，不做任何变更
-sudo bash deploy/upgrade/upgrade.sh --to <目标版本> --dry-run --dir /opt/mlps-oms
+sudo bash deploy/upgrade/upgrade.sh --to 1.3.6 --dry-run --dir /opt/mlps-oms
 
 # 正式升级：备份 → 迁移 → 切换镜像 → 健康检查；失败自动回滚
-sudo bash deploy/upgrade/upgrade.sh --to <目标版本> --dir /opt/mlps-oms
+sudo bash deploy/upgrade/upgrade.sh --to 1.3.6 --dir /opt/mlps-oms
 ```
 
 常用参数：
@@ -35,9 +35,9 @@ sudo bash deploy/upgrade/upgrade.sh --to <目标版本> --dir /opt/mlps-oms
 | 参数 | 说明 |
 |---|---|
 | `--dir` | 部署目录，默认 `/opt/mlps-oms` |
-| `--to` | 目标版本 |
+| `--to` | 目标版本，当前为 `1.3.6` |
 | `--from` | 当前版本探测不准时显式指定 |
-| `--registry swr\|ghcr` | 显式指定镜像仓库 |
+| `--registry swr` | 显式指定华为云 SWR |
 | `--offline --image-tar <文件>` | 内网离线升级 |
 | `--yes` | 非交互执行 |
 | `--keep-backups <数量>` | 成功备份保留份数 |
@@ -47,49 +47,65 @@ sudo bash deploy/upgrade/upgrade.sh --to <目标版本> --dir /opt/mlps-oms
 
 ## 3. 升级过程做了什么
 
-1. 校验版本链与目标镜像可用性；
-2. 对整库做加密备份，并做恢复演练；
+1. 校验版本链与目标镜像可用性（`1.2.0 → 1.3.6`，携带 10 条迁移，含 DDL）；
+2. 对整库做加密备份，并做恢复演练与 SHA256 校验；
 3. 用目标镜像内置迁移器执行数据库升级；
 4. 切换应用镜像并重建容器；
-5. 健康检查；失败则自动回滚到升级前状态。
+5. 健康检查 `/api/health` 必须返回 `1.3.6`，并校验迁移记录；失败则自动回滚到升级前状态。
 
 运行期文件保存在部署目录下：
 
 ```text
-<部署目录>/.upgrade-runs/<from>-to-<to>-<时间戳>/
-<部署目录>/backups/upgrade-<from>-to-<to>-<时间戳>/
-<部署目录>/logs/upgrade-<from>-to-<to>-<时间戳>.log
+<部署目录>/.upgrade-runs/<from>-to-<to>-<时间戳>/       # 运行状态与阶段标记
+<部署目录>/backups/upgrade-<from>-to-<to>-<时间戳>/     # db.sql.gz、compose.bak、SHA256SUMS
+<部署目录>/logs/upgrade-<from>-to-<to>-<时间戳>.log     # 升级日志
 ```
+
+> 备份目录中的 `compose.bak` 保存升级前的镜像引用，是回滚时恢复 compose 的依据。
 
 ---
 
 ## 4. 回滚
 
-升级失败时工具会自动回滚。若需人工回滚，优先使用升级前备份：
+升级失败时工具会自动回滚：停止新容器 → 还原 `compose.bak` → 整库恢复升级前备份 → 启动旧版 → 校验旧版本与迁移数。
 
-1. 停止应用；
-2. 恢复升级前数据库备份与 `.env`、`docker-compose.yml` 副本；
-3. 将应用镜像切回原版本；
-4. 启动并做健康检查。
+自动回滚失败时，日志会打印备份目录与手工步骤，按顺序执行：
 
-回滚同样属于高危操作，执行前请再次确认备份完整。
+```bash
+# 变量按日志中的实际路径替换
+BACKUP_DIR=/opt/mlps-oms/backups/upgrade-<from>-to-1.3.6-<时间戳>
+
+# 1) 还原 compose 镜像行
+cp -p "$BACKUP_DIR/compose.bak" /opt/mlps-oms/docker-compose.yml
+
+# 2) 整库恢复（会覆盖当前库，备份之后的数据将丢失）
+docker cp "$BACKUP_DIR/db.sql.gz" mlps-oms-mysql:/tmp/restore.sql.gz
+docker exec mlps-oms-mysql sh -c 'gunzip -c /tmp/restore.sql.gz | mysql -uroot -p "$DB_NAME"'
+
+# 3) 启动旧版并校验
+cd /opt/mlps-oms && docker compose up -d --no-deps app
+docker exec mlps-oms-app wget -qO- http://127.0.0.1:8090/api/health
+```
+
+回滚同样属于高危操作，执行前请确认备份完整；恢复会覆盖备份之后写入的业务数据。
 
 ---
 
 ## 5. 离线升级
 
-在可联网机器导出目标镜像：
+在可联网机器导出 1.3.6 镜像：
 
 ```bash
-docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:<目标版本>
-docker save swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:<目标版本> | gzip -1 > mlps-oms-<目标版本>.tar.gz
+docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6
+docker save swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6 \
+  | gzip -1 > mlps-oms-1.3.6.tar.gz
 ```
 
 拷贝到目标机后：
 
 ```bash
-sudo bash deploy/upgrade/upgrade.sh --to <目标版本> \
-  --offline --image-tar ./mlps-oms-<目标版本>.tar.gz --dir /opt/mlps-oms
+sudo bash deploy/upgrade/upgrade.sh --to 1.3.6 \
+  --offline --image-tar ./mlps-oms-1.3.6.tar.gz --dir /opt/mlps-oms
 ```
 
 ---
@@ -99,5 +115,5 @@ sudo bash deploy/upgrade/upgrade.sh --to <目标版本> \
 - 不要在业务高峰期升级。
 - 不要跳过 `--dry-run`，先确认版本链与备份空间。
 - 升级前确认没有正在进行的表单审批、批量导出或恢复任务。
-- 不要手工修改 `.env` 中的数据库口令后直接升级；如需变更，先完成升级再单独调整。
+- 1.3.6 含 DDL 迁移，**不能**仅把镜像 tag 改回旧版本作为回滚；必须使用升级前整库备份。
 - 升级后立即验证登录、核心业务页面与健康检查。

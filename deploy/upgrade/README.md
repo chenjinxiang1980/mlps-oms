@@ -6,8 +6,8 @@
 
 ```bash
 sudo ./deploy/upgrade/upgrade.sh --status --dir /opt/mlps-oms
-sudo ./deploy/upgrade/upgrade.sh --to <目标版本> --dry-run --dir /opt/mlps-oms
-sudo ./deploy/upgrade/upgrade.sh --to <目标版本> --dir /opt/mlps-oms
+sudo ./deploy/upgrade/upgrade.sh --to 1.3.6 --dry-run --dir /opt/mlps-oms
+sudo ./deploy/upgrade/upgrade.sh --to 1.3.6 --dir /opt/mlps-oms
 ```
 
 ## 目录与文件
@@ -32,6 +32,8 @@ lib/50-rollback.sh      自动回滚
 <部署目录>/backups/upgrade-<from>-to-<to>-<时间戳>/
 <部署目录>/logs/upgrade-<from>-to-<to>-<时间戳>.log
 ```
+
+升级前自动生成整库加密备份并做恢复演练，备份目录同时保留 `compose.bak`、`SHA256SUMS` 与运行状态；迁移、镜像切换或健康检查失败时自动回滚到升级前镜像与备份。手工回滚步骤见 [docs/upgrade.md](../../docs/upgrade.md) 第 4 节。
 
 ## 依赖
 

@@ -149,6 +149,9 @@ COMPOSE_URLS_AARCH64=(
 COMPOSE_SHA256_X86_64="383ce6698cd5d5bbf958d2c8489ed75094e34a77d340404d9f32c4ae9e12baf0"
 COMPOSE_SHA256_AARCH64="6e9fbd5daa20dca5d7d89145081ae8155d68ef2928b497d9f85b54fe0f9dbb2c"
 
+# 当前交付版本：docs-only 仓库没有 VERSION 文件时使用；离线安装据此选择镜像标签。
+DEFAULT_APP_VERSION="1.3.6"
+
 # ---------- 内嵌基线快照 ----------
 # 本段由 pack-offline.sh --embed-installer 整体重写（先剥离旧段再写，可重复执行）。
 # 仓库里的源码版本是空占位；发布用手册中给出的 install.sh 必须带内嵌基线。
@@ -5189,7 +5192,7 @@ usage() {
                          worker 镜像 tar；离线时默认查找 *-worker-*.tar.gz
   --offline-dir <目录>   兼容旧离线包：额外从该目录的 images/、rpms/、bin/、baseline/ 取资源
   --snapshot <文件>      覆盖内嵌基线快照（默认使用脚本内嵌版本）
-  --version <版本>       覆盖版本号（默认取内嵌基线清单的 BASELINE_VERSION）
+  --version <版本>       覆盖版本号（默认 1.3.6，镜像标签与健康检查均以此为准）
   --image-source auto|ghcr|swr|local
                          应用镜像来源，默认 auto（探测连通性后选择，国内优先 SWR）
                            swr   = swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:<版本>
@@ -5285,6 +5288,8 @@ resolve_version() {
         v="${VERSION_OPT}"
     elif [ -f "${REPO_ROOT}/VERSION" ]; then
         v="$(tr -d ' \t\r\n\357\273\277' < "${REPO_ROOT}/VERSION")"
+    elif [ -n "${DEFAULT_APP_VERSION}" ]; then
+        v="${DEFAULT_APP_VERSION}"
     elif [ -n "${EMBEDDED_BASELINE_VERSION}" ]; then
         v="${EMBEDDED_BASELINE_VERSION}"
     elif [ -n "${OFFLINE_DIR}" ] && [ -f "${OFFLINE_DIR}/VERSION" ]; then
@@ -5608,7 +5613,7 @@ select_image_source() {
 
 请选择应用镜像来源：
   1) 华为云 SWR（国内推荐）  ${SWR_IMAGE}  [$([ "${swr_ok}" -eq 1 ] && echo 可达 || echo 不可达)]
-  2) GHCR（官方，国外网络）   ${GHCR_IMAGE}  [$([ "${ghcr_ok}" -eq 1 ] && echo 可达 || echo 不可达)]
+  2) GHCR（仅历史版本）      ${GHCR_IMAGE}  [$([ "${ghcr_ok}" -eq 1 ] && echo 可达 || echo 不可达)]
   3) 本地镜像 tar（不联网）   与 install.sh 同一目录的 mlps-oms-*.tar.gz + mysql-8.0.tar.gz
 EOF
                 read -r -p "请输入序号 [1]: " ans || ans=""
@@ -5617,13 +5622,10 @@ EOF
                     3) chosen="local" ;;
                     *) chosen="swr" ;;
                 esac
-            elif [ "${swr_ok}" -eq 1 ]; then
-                # 非交互且两者都可达时也走国内 SWR，避免按本地时区漂移
-                chosen="swr"
-                info "非交互环境默认国内 SWR（可用 --image-source 指定）"
             else
-                chosen="ghcr"
-                info "非交互环境仅 GHCR 可达，使用 GHCR"
+                # 1.3.6 起应用镜像仅发布在华为云 SWR；非交互环境固定走 SWR
+                chosen="swr"
+                info "非交互环境固定使用华为云 SWR（1.3.6 起镜像仅发布在 SWR）"
             fi
             ;;
     esac
@@ -6070,7 +6072,7 @@ load_or_pull() {
 }
 
 # 扫描 worker 镜像：优先沿用 .env / --worker-image；其次匹配版本的本机镜像；
-# 再次兼容 133 现网等旧标签（vuln-scan-worker:*），最后才按版本默认值尝试拉取。
+# 再次兼容旧版现网等旧标签（vuln-scan-worker:*），最后才按版本默认值尝试拉取。
 resolve_worker_image() {
     local cand
     if [ -z "${WORKER_IMAGE}" ] && [ -f "${ENV_FILE}" ]; then
@@ -6140,7 +6142,7 @@ load_or_pull "${MYSQL_IMAGE}" "${MYSQL_TAR}" "${MYSQL_MIRRORS[@]}"
 docker image inspect "${APP_IMAGE}" >/dev/null 2>&1 || die 21 "应用镜像不存在：${APP_IMAGE}"
 prepare_worker_image
 
-# 旧版 worker 容器名（133 现网/旧 standalone compose）不会自动消失；提示手工清理，避免重复领任务
+# 旧版 worker 容器名（旧版现网/旧 standalone compose）不会自动消失；提示手工清理，避免重复领任务
 for legacy in drill-vuln-scan-worker mlps-oms-Worker; do
     if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "${legacy}"; then
         warn "检测到旧扫描容器 ${legacy}；确认新 worker 正常后请执行：docker rm -f ${legacy}"
@@ -6158,10 +6160,10 @@ fi
 find_snapshot || die 27 "未找到基线快照。请用 --snapshot 指定 drill-baseline-${DRILL_VERSION}.sql.gz，或使用带内嵌基线的 install.sh。"
 [ -f "${SNAPSHOT}" ] || die 27 "快照文件不存在：${SNAPSHOT}"
 if [ "${SNAPSHOT_ORIGIN}" = "embedded" ] && [ "${DRILL_VERSION}" != "${EMBEDDED_BASELINE_VERSION}" ]; then
-    if [ "${REMOTE_VERSION_APPLIED}" = "1" ]; then
-        warn "内嵌基线版本 ${EMBEDDED_BASELINE_VERSION} 与远端最新镜像版本 ${DRILL_VERSION} 不一致：镜像按远端版本安装，基线仍使用内嵌版本；如启动异常请改用对应版本的 install.sh"
+    if version_ge "${DRILL_VERSION}" "${EMBEDDED_BASELINE_VERSION}"; then
+        warn "内嵌基线版本 ${EMBEDDED_BASELINE_VERSION} 低于目标版本 ${DRILL_VERSION}：安装后由镜像内置迁移器自动补齐到 ${DRILL_VERSION}，请等待健康检查通过"
     else
-        die 27 "内嵌基线版本 ${EMBEDDED_BASELINE_VERSION} 与目标版本 ${DRILL_VERSION} 不一致：请使用对应版本的 install.sh，或用 --snapshot 指定该版本基线"
+        die 27 "目标版本 ${DRILL_VERSION} 低于内嵌基线版本 ${EMBEDDED_BASELINE_VERSION}：请使用与目标版本对应的 install.sh，或用 --snapshot 指定该版本基线"
     fi
 fi
 info "基线快照：${SNAPSHOT}（$(du -h "${SNAPSHOT}" | awk '{print $1}')，来源 $([ "${SNAPSHOT_ORIGIN}" = embedded ] && echo 内嵌 || echo 文件))"
@@ -6563,6 +6565,11 @@ fi
 [ -n "${HEALTH}" ] || die 25 "容器 healthy，但 /api/health 无响应"
 HEALTH_VERSION="$(json_value version "${HEALTH}")"
 [ -n "${HEALTH_VERSION}" ] || die 25 "健康接口返回异常：${HEALTH}"
+if [ "${HEALTH_VERSION}" != "${DRILL_VERSION}" ]; then
+    compose logs --tail=60 app >&2 || true
+    die 25 "健康检查版本 ${HEALTH_VERSION} 与目标版本 ${DRILL_VERSION} 不一致（镜像或迁移未生效）"
+fi
+ok "版本校验通过：/api/health 返回 ${HEALTH_VERSION}"
 
 # 管理员账号由应用启动时的 seed 创建（快照不含任何现网账号口令）
 USER_COUNT_AFTER="$(db_query "SELECT COUNT(*) FROM users")"
