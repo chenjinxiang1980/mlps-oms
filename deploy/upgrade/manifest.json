@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-01",
+  "default_registry": "swr",
+  "registries": {
+    "ghcr": "ghcr.io/chenjinxiang1980/mlps-oms",
+    "swr": "swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms"
+  },
+  "legacy_manifest": "archive/manifest-legacy-1.0.8.json",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "previous": null,
+      "channel": "stable",
+      "best_effort": false,
+      "published_at": "2026-11-28",
+      "image": {
+        "tags": ["1.0.0"],
+        "digest": {
+          "ghcr": "sha256:f9423484454b0a0b724b7203474becd2776ddb1d6e49a383dcaf34863d94ff85",
+          "swr": "sha256:f9423484454b0a0b724b7203474becd2776ddb1d6e49a383dcaf34863d94ff85"
+        },
+        "digest_unknown": false,
+        "size_bytes": 198363787,
+        "layers": 11
+      },
+      "worker": {
+        "name": "mlps-oms-worker",
+        "tag": "1.0.35",
+        "digest": {
+          "ghcr": "sha256:6122e047e82cc5f2f2ee6201dfb39e8ae0de35a973a120f8e11483845660cef6",
+          "swr": "sha256:6122e047e82cc5f2f2ee6201dfb39e8ae0de35a973a120f8e11483845660cef6"
+        },
+        "size_bytes": 239958546
+      },
+      "migrations": {
+        "from_exclusive": "",
+        "through": "0223_mlps_period_multi_records",
+        "count": 158,
+        "contains_ddl": true,
+        "backward_compatible": false
+      },
+      "schema_migrations_total": 158,
+      "brand_version": "v1.0.0",
+      "min_free_bytes": 2147483648,
+      "health": { "path": "/api/health", "expect_version": "1.0.0", "timeout_seconds": 90 },
+      "baseline": {
+        "file": "deploy/install/baseline/drill-baseline-1.0.0.sql.gz",
+        "install_mode": "snapshot"
+      },
+      "notes": "mlps-oms 重新起版基线：全新安装恢复基线快照；旧线（<=1.0.8）升级清单已归档到 archive/manifest-legacy-1.0.8.json，不提供自动升级链"
+    },
+    {
+      "version": "1.0.1",
+      "previous": "1.0.0",
+      "channel": "stable",
+      "best_effort": false,
+      "published_at": "2026-11-28",
+      "image": {
+        "tags": ["1.0.1"],
+        "digest": {
+          "ghcr": "sha256:8344eba9039ee161aba5171f7225aaf347824761ba5e77986f5d6b7bec51c682",
+          "swr": "sha256:8344eba9039ee161aba5171f7225aaf347824761ba5e77986f5d6b7bec51c682"
+        },
+        "digest_unknown": false,
+        "size_bytes": 198373679,
+        "layers": 11
+      },
+      "migrations": {
+        "from_exclusive": "0223_mlps_period_multi_records",
+        "through": "0223_mlps_period_multi_records",
+        "count": 0,
+        "contains_ddl": false,
+        "backward_compatible": true
+      },
+      "schema_migrations_total": 158,
+      "brand_version": "v1.0.0",
+      "min_free_bytes": 2147483648,
+      "health": { "path": "/api/health", "expect_version": "1.0.1", "timeout_seconds": 90 },
+      "notes": "1.0.1 补丁：资产台账、网络对象台账的账号与密码操作补齐审计留痕（账号清单展示、密码查看/复制、二次验证成功与失败）；无数据库迁移，brand_version 保持 v1.0.0，版本以 /api/health 为准"
+    },
+    {
+      "version": "1.1",
+      "previous": "1.0.1",
+      "channel": "stable",
+      "best_effort": false,
+      "published_at": "2026-12-01",
+      "image": {
+        "tags": ["1.1"],
+        "digest": {
+          "ghcr": "sha256:a682e388bfbdccdb370b1a6d8329894368f9cde3ffe3d654cbb45b8e5b07667d",
+          "swr": "sha256:a682e388bfbdccdb370b1a6d8329894368f9cde3ffe3d654cbb45b8e5b07667d"
+        },
+        "digest_unknown": false,
+        "size_bytes": 202277953,
+        "layers": 11
+      },
+      "migrations": {
+        "from_exclusive": "0223_mlps_period_multi_records",
+        "through": "0238_pm_budget_asset_and_info_center",
+        "count": 15,
+        "contains_ddl": true,
+        "backward_compatible": false
+      },
+      "schema_migrations_total": 173,
+      "brand_version": "v1.0.0",
+      "min_free_bytes": 2147483648,
+      "health": { "path": "/api/health", "expect_version": "1.1", "timeout_seconds": 90 },
+      "notes": "1.1 功能版：新增信息化项目全生命周期管理（预算、需求、调研、采购、到货验收、付款、质保、看板，合同与验收材料支持 OCR 识别与人工校对回填）、计算机信息中心工单与绩效、运维知识库、外来人员登记审批与网络策略核查；携带 15 条迁移（含 DDL），升级前务必备份，brand_version 保持 v1.0.0，版本以 /api/health 为准；GHCR 镜像待网络恢复后补推（同内容镜像 digest 与 SWR 一致）"
+    },
+    {
+      "version": "1.2.0",
+      "previous": "1.1",
+      "channel": "stable",
+      "best_effort": false,
+      "published_at": "2026-12-01",
+      "image": {
+        "tags": ["1.2.0"],
+        "digest": {
+          "ghcr": "sha256:1c4292a62bd66d8f0630398754e9b07b90519429835be685ac27552dad566d53",
+          "swr": "sha256:1c4292a62bd66d8f0630398754e9b07b90519429835be685ac27552dad566d53"
+        },
+        "digest_unknown": false,
+        "size_bytes": 0,
+        "layers": 2
+      },
+      "migrations": {
+        "from_exclusive": "0238_pm_budget_asset_and_info_center",
+        "through": "0243_network_security_audit",
+        "count": 5,
+        "contains_ddl": true,
+        "backward_compatible": false
+      },
+      "schema_migrations_total": 178,
+      "brand_version": "v1.0.0",
+      "min_free_bytes": 2147483648,
+      "health": { "path": "/api/health", "expect_version": "1.2.0", "timeout_seconds": 90 },
+      "notes": "1.2.0 安全治理版（B4–B6）：凭据最小化与三权分立、平台管理员限时应急代行与事后复核、审计哈希链/校验/Syslog、生产 HTTPS 强制与数据库 TLS、备份异地副本与恢复双人复核、上传 magic/AV 校验、账号停用归档与口令强度、工单绩效影子运行与待定参数、职责分离硬约束、JL-3-22 交付方扫描件代录；原“审计日志”升级为“本系统审计”，新增异常告警（登录暴破/非工作时段高权/批量导出/敏感查询防统方/凭据解密）与按月审计报告。携带 0239–0243 共 5 条迁移（含 DDL，均可重复执行）；升级前务必备份并确认 TLS/恢复复核人配置。镜像已推送 SWR 与 GHCR，digest 为 sha256:1c4292a62bd66d8f0630398754e9b07b90519429835be685ac27552dad566d53。"
+    }
+  ]
+}
