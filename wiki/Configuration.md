@@ -93,4 +93,4 @@ docker compose --env-file .env up -d --force-recreate app
 
 ## 版本
 
-当前版本 **1.3.6**。升级时由 `deploy/upgrade/upgrade.sh --to 1.3.6` 控制，不要手工修改镜像 tag。页面底部版本号优先读取 `/api/health`，以健康检查返回为准。
+当前版本 **1.4.5**。升级时由 `deploy/upgrade/upgrade.sh --to 1.4.5` 控制，不要手工修改镜像 tag。页面底部版本号优先读取 `/api/health`，以健康检查返回为准。

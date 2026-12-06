@@ -150,7 +150,7 @@ COMPOSE_SHA256_X86_64="383ce6698cd5d5bbf958d2c8489ed75094e34a77d340404d9f32c4ae9
 COMPOSE_SHA256_AARCH64="6e9fbd5daa20dca5d7d89145081ae8155d68ef2928b497d9f85b54fe0f9dbb2c"
 
 # 当前交付版本：docs-only 仓库没有 VERSION 文件时使用；离线安装据此选择镜像标签。
-DEFAULT_APP_VERSION="1.3.6"
+DEFAULT_APP_VERSION="1.4.5"
 
 # ---------- 内嵌基线快照 ----------
 # 本段由 pack-offline.sh --embed-installer 整体重写（先剥离旧段再写，可重复执行）。
@@ -5192,7 +5192,7 @@ usage() {
                          worker 镜像 tar；离线时默认查找 *-worker-*.tar.gz
   --offline-dir <目录>   兼容旧离线包：额外从该目录的 images/、rpms/、bin/、baseline/ 取资源
   --snapshot <文件>      覆盖内嵌基线快照（默认使用脚本内嵌版本）
-  --version <版本>       覆盖版本号（默认 1.3.6，镜像标签与健康检查均以此为准）
+  --version <版本>       覆盖版本号（默认 1.4.5，镜像标签与健康检查均以此为准）
   --image-source auto|ghcr|swr|local
                          应用镜像来源，默认 auto（探测连通性后选择，国内优先 SWR）
                            swr   = swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:<版本>
@@ -5613,7 +5613,7 @@ select_image_source() {
 
 请选择应用镜像来源：
   1) 华为云 SWR（国内推荐）  ${SWR_IMAGE}  [$([ "${swr_ok}" -eq 1 ] && echo 可达 || echo 不可达)]
-  2) GHCR（仅历史版本）      ${GHCR_IMAGE}  [$([ "${ghcr_ok}" -eq 1 ] && echo 可达 || echo 不可达)]
+  2) GHCR（GitHub）          ${GHCR_IMAGE}  [$([ "${ghcr_ok}" -eq 1 ] && echo 可达 || echo 不可达)]
   3) 本地镜像 tar（不联网）   与 install.sh 同一目录的 mlps-oms-*.tar.gz + mysql-8.0.tar.gz
 EOF
                 read -r -p "请输入序号 [1]: " ans || ans=""
@@ -5623,9 +5623,9 @@ EOF
                     *) chosen="swr" ;;
                 esac
             else
-                # 1.3.6 起应用镜像仅发布在华为云 SWR；非交互环境固定走 SWR
+                # 镜像同时发布在 SWR 与 GHCR；非交互环境默认走国内更稳定的 SWR
                 chosen="swr"
-                info "非交互环境固定使用华为云 SWR（1.3.6 起镜像仅发布在 SWR）"
+                info "非交互环境默认使用华为云 SWR；如需 GHCR 请显式指定 --image-source ghcr"
             fi
             ;;
     esac

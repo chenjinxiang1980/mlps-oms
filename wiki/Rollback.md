@@ -2,7 +2,7 @@
 
 ## 1. 原则
 
-- 1.3.6 从 1.2.0 升级携带 10 条含 DDL 的迁移，迁移执行后**不能**仅把镜像 tag 改回旧版本完成回滚。
+- 1.4.5 从 1.3.6 升级携带 6 条含 DDL 的迁移，迁移执行后**不能**仅把镜像 tag 改回旧版本完成回滚。
 - 唯一可靠的回滚方式是：还原升级前 `compose.bak` + 恢复升级前整库备份。
 - 升级工具在迁移、镜像切换或健康检查失败时会自动回滚；人工回滚用于自动回滚失败或需要主动回到旧版本的场景。
 
@@ -19,8 +19,8 @@
 日志与备份路径：
 
 ```text
-<部署目录>/backups/upgrade-<from>-to-1.3.6-<时间戳>/
-<部署目录>/logs/upgrade-<from>-to-1.3.6-<时间戳>.log
+<部署目录>/backups/upgrade-<from>-to-1.4.5-<时间戳>/
+<部署目录>/logs/upgrade-<from>-to-1.4.5-<时间戳>.log
 ```
 
 ## 3. 人工回滚步骤
@@ -28,7 +28,7 @@
 从升级日志中确认 `BACKUP_DIR` 的实际路径后执行：
 
 ```bash
-BACKUP_DIR=/opt/mlps-oms/backups/upgrade-1.2.0-to-1.3.6-<时间戳>
+BACKUP_DIR=/opt/mlps-oms/backups/upgrade-1.3.6-to-1.4.5-<时间戳>
 
 # 1) 停新版本
 cd /opt/mlps-oms
@@ -64,4 +64,4 @@ docker exec mlps-oms-app wget -qO- http://127.0.0.1:8090/api/health
 - 回滚前先校验备份：`cd "$BACKUP_DIR" && sha256sum -c SHA256SUMS`。
 - 不要同时运行两个 MySQL 容器指向同一数据卷。
 - 保留旧版本镜像，不要执行 `docker image prune` 清理到只剩新版本。
-- 仅应用层回退（不改库）只适用于未执行 DDL 的场景；1.3.6 升级不适用。
+- 仅应用层回退（不改库）只适用于未执行 DDL 的场景；1.4.5 升级不适用。

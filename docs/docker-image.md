@@ -1,6 +1,6 @@
 # 镜像说明
 
-系统以预构建 Docker 镜像交付，镜像内已包含应用二进制、前端静态资源、迁移器与初始化程序，使用方无需源码或构建工具链。当前版本 **1.3.6**。
+系统以预构建 Docker 镜像交付，镜像内已包含应用二进制、前端静态资源、迁移器与初始化程序，使用方无需源码或构建工具链。当前版本 **1.4.5**。
 
 ---
 
@@ -8,13 +8,15 @@
 
 | 用途 | 地址 |
 |---|---|
-| 应用（唯一发布源） | `swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6` |
-| 应用（日期标签） | `swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6-20261205` |
+| 华为云 SWR（国内推荐） | `swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.5` |
+| GHCR | `ghcr.io/chenjinxiang1980/mlps-oms:1.4.5` |
+| 日期标签（两仓库同名） | `1.4.5-20261206` |
 | MySQL | `mysql:8.0` |
 
-- `1.3.6` 与 `1.3.6-20261205` 指向同一镜像，digest 为 `sha256:74ee06064dc54d37a00a2a187627249cdbd02ce654d38f84d9a34ddf33198590`。
+- `1.4.5` 与 `1.4.5-20261206` 指向同一镜像，两处 registry 的 manifest digest 均为 `sha256:b69ef2078cf871ffa37cd4a1004a3256139f4d9895236903cf701b4ef6dc129c`。
+- 镜像 ID（config digest）为 `sha256:35a35a568a39e7d48f8fa1aba152daca0cfb3eae76b53d9af5431794366b2aa9`，与生产运行镜像一致。
 - 镜像为 x86_64（linux/amd64）构建，适用于 openEuler、统信 UOS Server 等 x86_64 发行版。
-- 旧版本 `1.0.0` / `1.0.1` / `1.1` / `1.2.0` 仍在 SWR 保留；1.3.6 起不再向 GHCR 发布新版本。
+- 旧版本 `1.0.0` / `1.0.1` / `1.1` / `1.2.0` / `1.3.6` 仍在 SWR 保留；1.4.5 同时发布到 SWR 与 GHCR，内容一致。
 
 ---
 
@@ -34,7 +36,9 @@
 ### 3.1 在线拉取
 
 ```bash
-docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6
+docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.5
+# 或 GHCR
+docker pull ghcr.io/chenjinxiang1980/mlps-oms:1.4.5
 ```
 
 ### 3.2 离线导出与导入
@@ -42,9 +46,9 @@ docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6
 在有网络的机器上：
 
 ```bash
-docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6
-docker tag  swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6 mlps-oms:1.3.6
-docker save mlps-oms:1.3.6 | gzip -1 > mlps-oms-1.3.6.tar.gz
+docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.5
+docker tag  swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.5 mlps-oms:1.4.5
+docker save mlps-oms:1.4.5 | gzip -1 > mlps-oms-1.4.5.tar.gz
 
 docker pull mysql:8.0
 docker save mysql:8.0 | gzip -1 > mysql-8.0.tar.gz
@@ -53,7 +57,7 @@ docker save mysql:8.0 | gzip -1 > mysql-8.0.tar.gz
 在目标机：
 
 ```bash
-gunzip -c mlps-oms-1.3.6.tar.gz | docker load
+gunzip -c mlps-oms-1.4.5.tar.gz | docker load
 gunzip -c mysql-8.0.tar.gz | docker load
 ```
 
@@ -79,13 +83,13 @@ gunzip -c mysql-8.0.tar.gz | docker load
 ## 5. 版本校验
 
 ```bash
-docker image inspect swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6 \
+docker image inspect swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.5 \
   --format '{{index .RepoDigests 0}}'
 curl -fsS http://127.0.0.1:8090/api/health
 ```
 
-- 镜像 digest 应为 `sha256:74ee06064dc54d37a00a2a187627249cdbd02ce654d38f84d9a34ddf33198590`。
-- 健康检查应返回 `"version":"1.3.6"`；不一致时不要继续升级或交付。
+- 镜像 digest 应为 `sha256:b69ef2078cf871ffa37cd4a1004a3256139f4d9895236903cf701b4ef6dc129c`。
+- 健康检查应返回 `"version":"1.4.5"`；不一致时不要继续升级或交付。
 
 ---
 
@@ -106,6 +110,6 @@ curl -fsS http://127.0.0.1:8090/api/health
 | 拉取镜像失败 | 确认可访问 `swr.cn-east-3.myhuaweicloud.com`，或使用离线 tar |
 | `docker load` 报格式错误 | 确认文件为 `docker save` 产物且完整（校验 SHA256） |
 | 启动后立即退出 | 检查 `.env` 必填项、证书路径与数据库连通性 |
-| 版本不一致 | 确认 compose 中的镜像 tag 为 `1.3.6`，并检查 `/api/health` |
+| 版本不一致 | 确认 compose 中的镜像 tag 为 `1.4.5`，并检查 `/api/health` |
 
 安装步骤见[一键安装](install-docker.md)，日常维护见[运维手册](operations.md)。

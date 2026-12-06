@@ -8,8 +8,8 @@
 # A. 删除重装（会删除容器与数据卷，输入 DELETE 确认）
 sudo bash install.sh --reinstall
 
-# B. 保留数据升级到 1.3.6
-sudo bash deploy/upgrade/upgrade.sh --to 1.3.6 --dir /opt/mlps-oms
+# B. 保留数据升级到 1.4.5
+sudo bash deploy/upgrade/upgrade.sh --to 1.4.5 --dir /opt/mlps-oms
 ```
 
 不要直接 `rm -rf /opt/mlps-oms` 后重装：旧 MySQL 数据卷还在，旧库口令与新 `.env` 不一致，会出现“装完却登不上”。
@@ -61,16 +61,16 @@ sudo bash install.sh --port 18090 --mysql-port 13306
 
 ## 镜像拉取失败
 
-- 1.3.6 镜像仅发布在华为云 SWR，确认可访问 `swr.cn-east-3.myhuaweicloud.com`；
-- 使用 `--image-source swr`；
+- 1.4.5 镜像同时发布在华为云 SWR 与 GHCR，确认网络可达 `swr.cn-east-3.myhuaweicloud.com` 或 `ghcr.io`；
+- 国内使用 `--image-source swr`，国外可用 `--image-source ghcr`；
 - 完全无外网时，把镜像 tar 与 `install.sh` 放同一目录，用 `--mode offline` 安装。
 
-## 升级后版本不是 1.3.6
+## 升级后版本不是 1.4.5
 
 1. `docker compose -f /opt/mlps-oms/docker-compose.yml ps` 确认 app 容器已重建；
 2. `docker compose logs app` 查看迁移与启动日志；
-3. `curl -fsS http://127.0.0.1:8090/api/health` 确认返回 `"version":"1.3.6"`；
-4. 检查 compose 中 app 的 image 是否为 `mlps-oms:1.3.6`。
+3. `curl -fsS http://127.0.0.1:8090/api/health` 确认返回 `"version":"1.4.5"`；
+4. 检查 compose 中 app 的 image 是否为 `mlps-oms:1.4.5`。
 
 ## 升级失败
 
