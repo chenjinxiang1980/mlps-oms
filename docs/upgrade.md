@@ -1,6 +1,6 @@
 # 升级指南（容器部署）
 
-适用于使用 Docker Compose 部署的等保运维管理系统。升级工具位于 `deploy/upgrade/`，通过目标镜像内置的迁移器完成数据库升级，**不需要源码**。当前目标版本 **1.4.5**。
+适用于使用 Docker Compose 部署的等保运维管理系统。升级工具位于 `deploy/upgrade/`，通过目标镜像内置的迁移器完成数据库升级，**不需要源码**。当前目标版本 **1.4.10**。
 
 ---
 
@@ -13,7 +13,7 @@ sudo bash deploy/upgrade/upgrade.sh --status --dir /opt/mlps-oms
 ```
 
 2. 完成一次全量备份，并确认备份文件可读（升级工具也会在迁移前自动备份）。
-3. 确认目标镜像 `swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.5` 或 `ghcr.io/chenjinxiang1980/mlps-oms:1.4.5` 已发布且可拉取（在线），或已导入（离线）。
+3. 确认目标镜像 `swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.10` 或 `ghcr.io/chenjinxiang1980/mlps-oms:1.4.10` 已发布且可拉取（在线），或已导入（离线）。
 4. 预留维护窗口；升级期间应用会短暂停止。
 
 依赖：`bash`、`docker 20.10+`、`docker compose v2.20+`、`python3`、`flock`、`sha256sum`、`gzip`、`awk`。
@@ -24,10 +24,10 @@ sudo bash deploy/upgrade/upgrade.sh --status --dir /opt/mlps-oms
 
 ```bash
 # 只检查并打印计划，不做任何变更
-sudo bash deploy/upgrade/upgrade.sh --to 1.4.5 --dry-run --dir /opt/mlps-oms
+sudo bash deploy/upgrade/upgrade.sh --to 1.4.10 --dry-run --dir /opt/mlps-oms
 
 # 正式升级：备份 → 迁移 → 切换镜像 → 健康检查；失败自动回滚
-sudo bash deploy/upgrade/upgrade.sh --to 1.4.5 --dir /opt/mlps-oms
+sudo bash deploy/upgrade/upgrade.sh --to 1.4.10 --dir /opt/mlps-oms
 ```
 
 常用参数：
@@ -35,7 +35,7 @@ sudo bash deploy/upgrade/upgrade.sh --to 1.4.5 --dir /opt/mlps-oms
 | 参数 | 说明 |
 |---|---|
 | `--dir` | 部署目录，默认 `/opt/mlps-oms` |
-| `--to` | 目标版本，当前为 `1.4.5` |
+| `--to` | 目标版本，当前为 `1.4.10` |
 | `--from` | 当前版本探测不准时显式指定 |
 | `--registry swr` | 显式指定华为云 SWR |
 | `--offline --image-tar <文件>` | 内网离线升级 |
@@ -47,11 +47,11 @@ sudo bash deploy/upgrade/upgrade.sh --to 1.4.5 --dir /opt/mlps-oms
 
 ## 3. 升级过程做了什么
 
-1. 校验版本链与目标镜像可用性（`1.3.6 → 1.4.5`，携带 6 条迁移，含 DDL）；
+1. 校验版本链与目标镜像可用性（`1.3.6 → 1.4.10`，携带 10 条迁移，含 DDL）；
 2. 对整库做加密备份，并做恢复演练与 SHA256 校验；
 3. 用目标镜像内置迁移器执行数据库升级（先迁移）；
 4. 迁移成功后切换应用镜像并重建容器（后启动）；
-5. 健康检查 `/api/health` 必须返回 `1.4.5`，并校验迁移记录；失败则自动回滚到升级前状态。
+5. 健康检查 `/api/health` 必须返回 `1.4.10`，并校验迁移记录；失败则自动回滚到升级前状态。
 
 运行期文件保存在部署目录下：
 
@@ -73,7 +73,7 @@ sudo bash deploy/upgrade/upgrade.sh --to 1.4.5 --dir /opt/mlps-oms
 
 ```bash
 # 变量按日志中的实际路径替换
-BACKUP_DIR=/opt/mlps-oms/backups/upgrade-<from>-to-1.4.5-<时间戳>
+BACKUP_DIR=/opt/mlps-oms/backups/upgrade-<from>-to-1.4.10-<时间戳>
 
 # 1) 还原 compose 镜像行
 cp -p "$BACKUP_DIR/compose.bak" /opt/mlps-oms/docker-compose.yml
@@ -93,20 +93,20 @@ docker exec mlps-oms-app wget -qO- http://127.0.0.1:8090/api/health
 
 ## 5. 离线升级
 
-在可联网机器导出 1.4.5 镜像：
+在可联网机器导出 1.4.10 镜像：
 
 ```bash
-docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.5
-# 或 GHCR：docker pull ghcr.io/chenjinxiang1980/mlps-oms:1.4.5
-docker save swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.5 \
-  | gzip -1 > mlps-oms-1.4.5.tar.gz
+docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.10
+# 或 GHCR：docker pull ghcr.io/chenjinxiang1980/mlps-oms:1.4.10
+docker save swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.10 \
+  | gzip -1 > mlps-oms-1.4.10.tar.gz
 ```
 
 拷贝到目标机后：
 
 ```bash
-sudo bash deploy/upgrade/upgrade.sh --to 1.4.5 \
-  --offline --image-tar ./mlps-oms-1.4.5.tar.gz --dir /opt/mlps-oms
+sudo bash deploy/upgrade/upgrade.sh --to 1.4.10 \
+  --offline --image-tar ./mlps-oms-1.4.10.tar.gz --dir /opt/mlps-oms
 ```
 
 ---
@@ -116,5 +116,5 @@ sudo bash deploy/upgrade/upgrade.sh --to 1.4.5 \
 - 不要在业务高峰期升级。
 - 不要跳过 `--dry-run`，先确认版本链与备份空间。
 - 升级前确认没有正在进行的表单审批、批量导出或恢复任务。
-- 1.4.5 含 DDL 迁移，**不能**仅把镜像 tag 改回旧版本作为回滚；必须使用升级前整库备份。
+- 1.4.10 含 DDL 迁移，**不能**仅把镜像 tag 改回旧版本作为回滚；必须使用升级前整库备份。
 - 升级后立即验证登录、核心业务页面与健康检查。

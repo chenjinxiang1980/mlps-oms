@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-10",
   "default_registry": "swr",
   "registries": {
     "ghcr": "ghcr.io/chenjinxiang1980/mlps-oms",
@@ -141,17 +141,18 @@
       "version": "1.3.6",
       "previous": "1.2.0",
       "channel": "stable",
-      "best_effort": false,
       "published_at": "2026-12-05",
+      "brand_version": "v1.0.0",
+      "best_effort": false,
       "image": {
-        "tags": ["1.3.6", "1.3.6-20261205"],
+        "tags": ["1.3.6"],
         "digest": {
           "ghcr": "",
-          "swr": "sha256:74ee06064dc54d37a00a2a187627249cdbd02ce654d38f84d9a34ddf33198590"
+          "swr": ""
         },
-        "digest_unknown": false,
+        "digest_unknown": true,
         "size_bytes": 0,
-        "layers": 0
+        "layers": 11
       },
       "migrations": {
         "from_exclusive": "0243_network_security_audit",
@@ -161,10 +162,9 @@
         "backward_compatible": false
       },
       "schema_migrations_total": 188,
-      "brand_version": "v1.0.0",
+      "health": { "path": "/api/health", "expect_version": "1.3.6", "timeout_seconds": 90 },
       "min_free_bytes": 2147483648,
-      "health": { "path": "/api/health", "expect_version": "1.3.6", "timeout_seconds": 120 },
-      "notes": "1.3.6 稳定版：菜单展开保持滚动位置；签名图改为可选并支持 itlead 自审例外；工单/知识库开放 sql 附件并支持随工单转入知识库；登录验证码生产强制开启并保持一次性/过期/IP 绑定与失败审计。携带 0244–0253 共 10 条迁移（含 DDL）；升级前自动整库备份并做恢复演练，失败自动回滚。镜像发布在华为云 SWR：swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.3.6（日期标签 1.3.6-20261205 指向同一镜像）。"
+      "notes": "1.3.6：补登 1.3.0–1.3.6 线归并入口（全系统版本号统一、itlead 代确认/代评估、外来人员进机房审批表单、工单/介绍信必传附件、菜单滚动位置记忆、签名图片可选、工单与知识库 SQL 附件、登录验证码修复）。携带 0244–0253 共 10 条迁移（含 DDL，均可重复执行），升级前务必备份。镜像无仓库登记记录（digest 未知），升级验证以本地构建镜像为准。"
     },
     {
       "version": "1.4.1",
@@ -174,7 +174,10 @@
       "published_at": "2026-12-06",
       "image": {
         "tags": ["1.4.1"],
-        "digest": { "ghcr": "", "swr": "" },
+        "digest": {
+          "ghcr": "",
+          "swr": ""
+        },
         "digest_unknown": true,
         "size_bytes": 205499699,
         "layers": 11
@@ -190,7 +193,7 @@
       "brand_version": "v1.0.0",
       "min_free_bytes": 2147483648,
       "health": { "path": "/api/health", "expect_version": "1.4.1", "timeout_seconds": 90 },
-      "notes": "1.4.1：安全设备观察模式告警中心与 SIP-Logger 平台告警采集；JL-3-04 陪同人部门授权；表单连续签署由阻断改为合规提示（确认后可继续，标记连续签署并留痕）。内部测试版本，未推送镜像仓库；如需从 1.4.1 升级，直接升级到 1.4.5。"
+      "notes": "1.4.1：安全设备观察模式告警中心、JL-3-04 陪同人部门授权、表单连续签署提示与 SIP-Logger 平台告警采集。携带 0254–0256 共 3 条迁移。镜像为测试机构建，未推送镜像仓库，升级校验以本机镜像 ID 为准。"
     },
     {
       "version": "1.4.2",
@@ -200,7 +203,10 @@
       "published_at": "2026-12-06",
       "image": {
         "tags": ["1.4.2"],
-        "digest": { "ghcr": "", "swr": "" },
+        "digest": {
+          "ghcr": "",
+          "swr": ""
+        },
         "digest_unknown": true,
         "size_bytes": 0,
         "layers": 11
@@ -216,7 +222,7 @@
       "brand_version": "v1.0.0",
       "min_free_bytes": 2147483648,
       "health": { "path": "/api/health", "expect_version": "1.4.2", "timeout_seconds": 90 },
-      "notes": "1.4.2：安全设备告警聚合视图（对象×级别矩阵与明细下钻）并入 1.4.1 基线；聚合页与观察模式告警中心统一使用安全事件读权限；默认排除命中观察模式误报白名单的告警，页面可勾选包含。携带 0257 索引迁移 1 条（仅新增索引，可重复执行）。内部测试版本，未推送镜像仓库。"
+      "notes": "1.4.2：安全设备告警聚合视图（对象×级别矩阵与明细下钻）并入 1.4.1 基线；聚合页与观察模式告警中心统一使用安全事件读权限；默认排除命中观察模式误报白名单的告警，页面可勾选包含；携带 0257 索引迁移共 1 条（仅新增索引，可重复执行）。镜像为测试机构建，未推送镜像仓库。"
     },
     {
       "version": "1.4.3",
@@ -226,7 +232,10 @@
       "published_at": "2026-12-06",
       "image": {
         "tags": ["1.4.3"],
-        "digest": { "ghcr": "", "swr": "sha256:079c0d084c9f55b7c3719967aeb019ec3e400250e556aa9e2b5ab9679d3e97d4" },
+        "digest": {
+          "ghcr": "",
+          "swr": "sha256:079c0d084c9f55b7c3719967aeb019ec3e400250e556aa9e2b5ab9679d3e97d4"
+        },
         "digest_unknown": false,
         "size_bytes": 205706062,
         "layers": 11
@@ -242,7 +251,7 @@
       "brand_version": "v1.0.0",
       "min_free_bytes": 2147483648,
       "health": { "path": "/api/health", "expect_version": "1.4.3", "timeout_seconds": 90 },
-      "notes": "1.4.3：告警聚合对象由分组标签改为具体 IP，并合并「告警聚合」独立入口；同一页面支持按告警对象 IP / 告警名称 × 级别聚合，下钻支持整批转单、单条加白与详情；转单/加白分别校验安全事件 Create/Approve 权限。携带 0258 索引迁移 1 条（仅新增索引，可重复执行）。内部版本，仅推送 SWR。"
+      "notes": "1.4.3：安全设备告警聚合对象由分组标签改为具体 IP，并合并「告警聚合」独立入口；同一页面支持按告警对象 IP / 告警名称 × 级别聚合，下钻支持整批转单、单条加白与详情；转单/加白分别校验安全事件 Create/Approve 权限；携带 0258 索引迁移共 1 条（仅新增索引，可重复执行）。SWR 已推送，digest 见 image.digest.swr；GHCR 从测试机不可达，待云端 crane 补转。"
     },
     {
       "version": "1.4.4",
@@ -252,7 +261,10 @@
       "published_at": "2026-12-06",
       "image": {
         "tags": ["1.4.4"],
-        "digest": { "ghcr": "", "swr": "" },
+        "digest": {
+          "ghcr": "",
+          "swr": ""
+        },
         "digest_unknown": true,
         "size_bytes": 0,
         "layers": 11
@@ -268,7 +280,7 @@
       "brand_version": "v1.0.0",
       "min_free_bytes": 2147483648,
       "health": { "path": "/api/health", "expect_version": "1.4.4", "timeout_seconds": 90 },
-      "notes": "1.4.4：告警聚合改为左右分栏（左侧按告警对象 IP、右侧按告警名称，双矩阵独立加载、等高滚动）；工单中心默认按报单时间倒序，支持科室、处理人、报单时间范围筛选。无数据库迁移。内部测试版本，未推送镜像仓库。"
+      "notes": "1.4.4：告警聚合左右分栏与工单中心排序筛选（归并云端临时工作区）；纯代码版本，无迁移。镜像未推送仓库（digest 未知），升级需本地构建镜像。"
     },
     {
       "version": "1.4.5",
@@ -277,14 +289,14 @@
       "best_effort": false,
       "published_at": "2026-12-06",
       "image": {
-        "tags": ["1.4.5", "1.4.5-20261206"],
+        "tags": ["1.4.5"],
         "digest": {
-          "ghcr": "sha256:b69ef2078cf871ffa37cd4a1004a3256139f4d9895236903cf701b4ef6dc129c",
-          "swr": "sha256:b69ef2078cf871ffa37cd4a1004a3256139f4d9895236903cf701b4ef6dc129c"
+          "ghcr": "",
+          "swr": ""
         },
-        "digest_unknown": false,
+        "digest_unknown": true,
         "size_bytes": 0,
-        "layers": 15
+        "layers": 11
       },
       "migrations": {
         "from_exclusive": "0258_alert_agg_ip_index",
@@ -296,8 +308,124 @@
       "schema_migrations_total": 194,
       "brand_version": "v1.0.0",
       "min_free_bytes": 2147483648,
-      "health": { "path": "/api/health", "expect_version": "1.4.5", "timeout_seconds": 120 },
-      "notes": "1.4.5：安全设备告警聚合新增处置状态筛选（未处置/已转单/已加入白名单/已处置/已判误报）与矩阵等高滚动；工单中心按报单时间排序并支持科室/处理人/报单时间筛选；预算明细新增数量，金额=单价×数量自动计算，历史明细按数量 1 回填且不改变既有金额与合计。携带 0259 迁移 1 条（含 DDL）。镜像同时发布在 SWR 与 GHCR，digest 均为 sha256:b69ef2078cf871ffa37cd4a1004a3256139f4d9895236903cf701b4ef6dc129c；镜像 ID 为 sha256:35a35a568a39e7d48f8fa1aba152daca0cfb3eae76b53d9af5431794366b2aa9。"
+      "health": { "path": "/api/health", "expect_version": "1.4.5", "timeout_seconds": 90 },
+      "notes": "1.4.5：告警处置状态筛选、权限矩阵等高与预算明细数量；含 0259 迁移 1 条（DDL）。镜像未推送仓库（digest 未知），升级需本地构建镜像。"
+    },
+    {
+      "version": "1.4.6",
+      "previous": "1.4.5",
+      "channel": "stable",
+      "best_effort": false,
+      "published_at": "2026-12-07",
+      "image": {
+        "tags": ["1.4.6"],
+        "digest": {
+          "ghcr": "",
+          "swr": ""
+        },
+        "digest_unknown": true,
+        "size_bytes": 0,
+        "layers": 11
+      },
+      "migrations": {
+        "from_exclusive": "0259_pm_budget_item_quantity",
+        "through": "0259_pm_budget_item_quantity",
+        "count": 0,
+        "contains_ddl": false,
+        "backward_compatible": true
+      },
+      "schema_migrations_total": 194,
+      "brand_version": "v1.0.0",
+      "min_free_bytes": 2147483648,
+      "health": { "path": "/api/health", "expect_version": "1.4.6", "timeout_seconds": 90 },
+      "notes": "1.4.6：资产供应商联系人弹窗与凭据查看按部门判定；纯代码版本，无迁移。镜像未推送仓库（digest 未知），升级需本地构建镜像。"
+    },
+    {
+      "version": "1.4.7",
+      "previous": "1.4.6",
+      "channel": "stable",
+      "best_effort": false,
+      "published_at": "2026-12-08",
+      "image": {
+        "tags": ["1.4.7"],
+        "digest": {
+          "ghcr": "",
+          "swr": ""
+        },
+        "digest_unknown": true,
+        "size_bytes": 0,
+        "layers": 11
+      },
+      "migrations": {
+        "from_exclusive": "0259_pm_budget_item_quantity",
+        "through": "0260_ticket_assist_long_resolution",
+        "count": 1,
+        "contains_ddl": true,
+        "backward_compatible": false
+      },
+      "schema_migrations_total": 195,
+      "brand_version": "v1.0.0",
+      "min_free_bytes": 2147483648,
+      "health": { "path": "/api/health", "expect_version": "1.4.7", "timeout_seconds": 90 },
+      "notes": "1.4.7：工单排序、告警批量转单闭环与协助人长文本；含 0260 迁移 1 条（DDL）。镜像未推送仓库（digest 未知），升级需本地构建镜像。"
+    },
+    {
+      "version": "1.4.9",
+      "previous": "1.4.7",
+      "channel": "stable",
+      "best_effort": false,
+      "published_at": "2026-12-10",
+      "image": {
+        "tags": ["1.4.9"],
+        "digest": {
+          "ghcr": "",
+          "swr": ""
+        },
+        "digest_unknown": true,
+        "size_bytes": 0,
+        "layers": 11
+      },
+      "migrations": {
+        "from_exclusive": "0260_ticket_assist_long_resolution",
+        "through": "0262_ticket_perf_manual_adjust",
+        "count": 2,
+        "contains_ddl": true,
+        "backward_compatible": false
+      },
+      "schema_migrations_total": 197,
+      "brand_version": "v1.0.0",
+      "min_free_bytes": 2147483648,
+      "health": { "path": "/api/health", "expect_version": "1.4.9", "timeout_seconds": 90 },
+      "notes": "1.4.9：工单暂停/绩效结算、附件压缩上传、扫描日志与 nuclei 3.11.1；含 0261–0262 迁移 2 条（DDL）。版本号 1.4.8 跳号未发布。镜像未推送仓库（digest 未知），升级需本地构建镜像。"
+    },
+    {
+      "version": "1.4.10",
+      "previous": "1.4.9",
+      "channel": "stable",
+      "best_effort": false,
+      "published_at": "2026-12-10",
+      "image": {
+        "tags": ["1.4.10"],
+        "digest": {
+          "ghcr": "sha256:c3d49db9fdb7ff7dcf482dbc47ca91dd3ff7564371482135db2e5ef3c1006639",
+          "swr": "sha256:ca83b3dec9948c43f0c9d44f73a6145d90518c6fbf5692773bbd3746da1457c6"
+        },
+        "digest_unknown": false,
+        "size_bytes": 0,
+        "layers": 11
+      },
+      "migrations": {
+        "from_exclusive": "0262_ticket_perf_manual_adjust",
+        "through": "0263_observe_whitelist_batch",
+        "count": 1,
+        "contains_ddl": true,
+        "backward_compatible": false
+      },
+      "schema_migrations_total": 198,
+      "brand_version": "v1.0.0",
+      "min_free_bytes": 2147483648,
+      "health": { "path": "/api/health", "expect_version": "1.4.10", "timeout_seconds": 90 },
+      "notes": "1.4.10：工单暂停时间口径与告警批量加白（观察白名单）；含 0263 迁移 1 条（DDL）。镜像已推送华为云 SWR（digest 已登记）与 GHCR；1.4.4–1.4.9 未单独推送镜像，升级需本地构建镜像。"
     }
   ]
 }
