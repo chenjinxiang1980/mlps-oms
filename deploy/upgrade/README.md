@@ -6,8 +6,8 @@
 
 ```bash
 sudo ./deploy/upgrade/upgrade.sh --status --dir /opt/mlps-oms
-sudo ./deploy/upgrade/upgrade.sh --to 1.4.5 --dry-run --dir /opt/mlps-oms
-sudo ./deploy/upgrade/upgrade.sh --to 1.4.5 --dir /opt/mlps-oms
+sudo ./deploy/upgrade/upgrade.sh --to 1.5.0 --dry-run --dir /opt/mlps-oms
+sudo ./deploy/upgrade/upgrade.sh --to 1.5.0 --dir /opt/mlps-oms
 ```
 
 ## 目录与文件

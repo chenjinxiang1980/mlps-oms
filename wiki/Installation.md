@@ -45,7 +45,7 @@ sudo bash install.sh --image-source ghcr
 
 安装器会依次完成：前置检查 → 检查/安装 Docker 与 Compose → 选择镜像源并拉取镜像 → 生成随机强口令 `.env`（权限 600）→ 启动 MySQL → 恢复内嵌基线快照（结构 + 参照数据）→ 启动应用并健康检查 → 打印访问地址与一次性初始口令。
 
-> 内嵌基线为 **1.0.1**（`EMBEDDED_BASELINE_VERSION=1.0.1`）；应用镜像版本由安装器按远端注册表 tag 解析最新稳定版（注册表当前最新 tag 为 **1.4.10**，联网安装即装 1.4.10；升级清单 `deploy/upgrade/manifest.json` 已登记至 1.4.10，其中 1.4.4 – 1.4.9 未单独推送镜像），启动后由 entrypoint 自动把迁移从基线补齐到目标版本末条（迁移链当前共 198 个版本，末条 `0263_observe_whitelist_batch`）。`bash install.sh --help` 会打印内嵌基线的 SHA256 与大小，可据此核对。
+> 内嵌基线为 **1.0.1**（`EMBEDDED_BASELINE_VERSION=1.0.1`）；应用镜像版本由安装器按远端注册表 tag 解析最新稳定版（注册表当前最新 tag 为 **1.5.0**，联网安装即装 1.5.0；升级清单 `deploy/upgrade/manifest.json` 已登记至 1.5.0，其中 1.4.4 – 1.4.9 未单独推送镜像），启动后由 entrypoint 自动把迁移从基线补齐到目标版本末条（迁移链当前共 202 个版本，末条 `0267_pm_requirement_items`）。`bash install.sh --help` 会打印内嵌基线的 SHA256 与大小，可据此核对。
 
 ## 路径二：离线安装（install.sh 与镜像 tar 同目录，内网首选）
 
@@ -53,7 +53,7 @@ sudo bash install.sh --image-source ghcr
 
 ```text
 install.sh
-mlps-oms-1.4.10.tar.gz
+mlps-oms-1.5.0.tar.gz
 mysql-8.0.tar.gz
 ```
 
@@ -66,21 +66,21 @@ sudo bash install.sh --mode offline
 镜像 tar 可由任意镜像源获取，例如在能联网的机器上导出：
 
 ```bash
-docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.10
-docker tag  swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.4.10 mlps-oms:1.4.10
-docker save mlps-oms:1.4.10 | gzip -1 > mlps-oms-1.4.10.tar.gz
+docker pull swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.5.0
+docker tag  swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:1.5.0 mlps-oms:1.5.0
+docker save mlps-oms:1.5.0 | gzip -1 > mlps-oms-1.5.0.tar.gz
 docker pull mysql:8.0
 docker save mysql:8.0 | gzip -1 > mysql-8.0.tar.gz
 ```
 
-> 1.4.10 镜像已发布到 GHCR / 华为云 SWR；1.4.4 – 1.4.9 未单独推送镜像，如需要可从源码构建（见 `docs/build-from-source.md`）。
+> 1.5.0 镜像已发布到 GHCR / 华为云 SWR；1.4.4 – 1.4.9 未单独推送镜像，如需要可从源码构建（见 `docs/build-from-source.md`）。
 
 目标机不需要外网，也不需要仓库源码；安装器自动发现同目录 tar 并导入。未装 Docker 时需先安装引擎与 Compose v2，或使用 `pack-offline.sh --with-rpms` 打出的含 `rpms/` 的离线目录（配合 `--offline-dir`）。
 
 ## 安装后：访问与初始口令
 
 - 浏览器访问 `http://<服务器IP>:8090`（登录页是 `/`）。
-- 健康检查：`curl -fsS http://127.0.0.1:8090/api/health`，`version` 应为实际部署版本（当前仓库版本 **1.4.10**）。
+- 健康检查：`curl -fsS http://127.0.0.1:8090/api/health`，`version` 应为实际部署版本（当前仓库版本 **1.5.0**）。
 - 初始账号：`admin`、`platformadmin`；口令在安装结束时**只打印一次**，同时写入 `/opt/mlps-oms/.env`（权限 600）。
 - **首次登录必须立即修改初始口令**；改密后 `.env` 中的一次性口令失效。未改密前可用 `sudo bash install.sh --show-secrets` 再次打印。
 
@@ -93,7 +93,7 @@ docker save mysql:8.0 | gzip -1 > mysql-8.0.tar.gz
 | `--image-source swr` | `swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:<版本>`（国内推荐） |
 | `--image-source local` | 使用本地镜像 tar（等价 `--mode offline`），不访问镜像仓库 |
 
-镜像 tag 与仓库根目录 `VERSION` 一致（当前 `1.4.10`，仓库内可拉取的最新稳定版即 `1.4.10`），可用 `--version` 覆盖。
+镜像 tag 与仓库根目录 `VERSION` 一致（当前 `1.5.0`，仓库内可拉取的最新稳定版即 `1.5.0`），可用 `--version` 覆盖。
 
 ## 容器名与多实例
 
@@ -126,7 +126,7 @@ sudo bash install.sh --reinstall
 sudo bash install.sh --reinstall --confirm DELETE
 
 # B. 保留数据：用升级工具（备份 → 迁移 → 重建 app → 校验，失败回滚）
-sudo bash deploy/upgrade/upgrade.sh --to 1.4.3 --dir /opt/mlps-oms
+sudo bash deploy/upgrade/upgrade.sh --to 1.5.0 --dir /opt/mlps-oms
 ```
 
 升级工具不在 `install.sh` 内，从 Gitee 取该目录（8 个文件）：
@@ -137,7 +137,7 @@ for f in upgrade.sh manifest.json lib/00-common.sh lib/10-manifest.sh \
          lib/20-backup.sh lib/30-migrate.sh lib/40-compose.sh lib/50-rollback.sh; do
   sudo curl -fsSL -o "$f" "https://gitee.com/habeas/mlps-oms/raw/main/deploy/upgrade/$f"
 done
-sudo bash upgrade.sh --to 1.4.3 --dir /opt/mlps-oms
+sudo bash upgrade.sh --to 1.5.0 --dir /opt/mlps-oms
 ```
 
 ## 安装后检查

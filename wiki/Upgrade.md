@@ -18,8 +18,23 @@ sudo bash deploy/upgrade/upgrade.sh --to <目标版本>
 线内升级可显式指定来源与目标版本：
 
 ```bash
-sudo bash deploy/upgrade/upgrade.sh --from 1.2.0 --to 1.4.3
+sudo bash deploy/upgrade/upgrade.sh --from 1.4.10 --to 1.5.0
 ```
+
+### 1.4.10 → 1.5.0 升级要点
+
+1.5.0 携带迁移 `0264`–`0267` 共 4 条（均含 DDL，可重复执行）：
+
+- `0264_pm_budget_material`：采购物资字典 `gp_pm_budget_material`（95 条三级分类参照数据）；
+- `0265_pm_flow_rebuild`：项目全流程工作台（招采分离）工单/明细/会议/资料包等表重建；
+- `0266_drill_chat_generated`：导调过程对话消息新增可空来源键与发生时间列及索引（不回填、不删除历史消息）；
+- `0267_pm_requirement_items`：旧版独立需求工单明细 `gp_pm_requirement_item`。
+
+升级前请确认：
+
+- 已有最新全量备份（含 `BACKUP_PASSPHRASE` 可用），4 条迁移含 DDL，**不能**只回滚镜像；
+- 升级后 `curl -fsS http://127.0.0.1:8090/api/health` 返回 `version` 为 `1.5.0`、迁移记录总数为 202；
+- 升级后抽查项目全流程工作台建单、预算编制字典检索与模板导入、工单列表排序、演练回放与导调对话。
 
 ### 1.1 → 1.2.0 升级要点
 
@@ -32,9 +47,9 @@ sudo bash deploy/upgrade/upgrade.sh --from 1.2.0 --to 1.4.3
 - 恢复流程已安排第二复核人（`auditor`/`sysadmin`），或明确临时使用 `RESTORE_APPROVER_OPTIONAL=true`；
 - JL-3-22 如存在在途记录，先完成或重新提交，避免交付方步骤前移导致步骤错位。
 
-从旧演练系统线（0.5.0–1.0.8）切到 mlps-oms 属于**版本线重置**，不提供自动跨线迁移：数据库结构与数据不变，做法是先整库备份，再替换应用镜像与 compose（容器名 `mlps-oms-app` / `mlps-oms-mysql`、安装目录 `/opt/mlps-oms`），最后校验 `/api/health`。升级清单 `deploy/upgrade/manifest.json` 当前包含 mlps-oms **1.0.0 / 1.0.1 / 1.1 / 1.2.0 / 1.3.6 / 1.4.1 / 1.4.2 / 1.4.3 / 1.4.4 / 1.4.5 / 1.4.6 / 1.4.7 / 1.4.9 / 1.4.10**（1.4.8 跳号未发布），`--status` 显示的最新版本即 1.4.10；旧线（0.5.0–1.0.8）清单已归档到 `deploy/upgrade/archive/manifest-legacy-1.0.8.json`，用于追溯而不参与自动升级。
+从旧演练系统线（0.5.0–1.0.8）切到 mlps-oms 属于**版本线重置**，不提供自动跨线迁移：数据库结构与数据不变，做法是先整库备份，再替换应用镜像与 compose（容器名 `mlps-oms-app` / `mlps-oms-mysql`、安装目录 `/opt/mlps-oms`），最后校验 `/api/health`。升级清单 `deploy/upgrade/manifest.json` 当前包含 mlps-oms **1.0.0 / 1.0.1 / 1.1 / 1.2.0 / 1.3.6 / 1.4.1 / 1.4.2 / 1.4.3 / 1.4.4 / 1.4.5 / 1.4.6 / 1.4.7 / 1.4.9 / 1.4.10 / 1.5.0**（1.4.8 跳号；1.4.11–1.4.17 为未公开的内部构建，不在公开清单内），`--status` 显示的最新版本即 1.5.0；旧线（0.5.0–1.0.8）清单已归档到 `deploy/upgrade/archive/manifest-legacy-1.0.8.json`，用于追溯而不参与自动升级。
 
-> **1.4.10 的镜像已推送仓库**（SWR 与 GHCR，含扫描 worker `mlps-oms-worker:1.0.37`），联网安装与在线升级均可直接使用；1.4.4 – 1.4.9 未单独推送镜像（已在清单登记，`digest_unknown=true`），如需升级到这些中间版本可从源码构建镜像并打 tag（见 `docs/build-from-source.md`），`upgrade.sh` 会优先使用本地镜像。
+> **1.5.0 的镜像已推送仓库**（SWR 与 GHCR，含扫描 worker `mlps-oms-worker:1.0.37`），联网安装与在线升级均可直接使用；1.4.4 – 1.4.9 未单独推送镜像（已在清单登记，`digest_unknown=true`），如需升级到这些中间版本可从源码构建镜像并打 tag（见 `docs/build-from-source.md`），`upgrade.sh` 会优先使用本地镜像。
 
 ### 1.2.0 → 1.4.x 升级要点
 
@@ -48,6 +63,7 @@ sudo bash deploy/upgrade/upgrade.sh --from 1.2.0 --to 1.4.3
 
 | 路径 | 迁移条数 | 含 DDL | 说明 |
 |---|---|---|---|
+| 1.4.10 → 1.5.0 | 4 | 是 | 0264–0267：采购物资字典、项目全流程工作台（招采分离）、导调对话来源列、需求工单明细；镜像已推送 SWR / GHCR（worker 1.0.37） |
 | 1.4.9 → 1.4.10 | 1 | 是 | 0263：观察白名单批量加白；镜像已推送 SWR / GHCR |
 | 1.4.7 → 1.4.9 | 2 | 是 | 0261–0262：工单暂停、绩效手工调整（1.4.8 跳号）；镜像未推送，需本地构建 |
 | 1.4.6 → 1.4.7 | 1 | 是 | 0260：协助人长文本；镜像未推送，需本地构建 |
@@ -61,7 +77,7 @@ sudo bash deploy/upgrade/upgrade.sh --from 1.2.0 --to 1.4.3
 | 1.0.0 → 1.1 | 13 | 是 | 1.0.0 与 1.0.1 数据库结构一致，迁移条数相同 |
 | 旧线 0.5.0–1.0.8 → mlps-oms 1.1 | 0 | 否 | 版本线重置：数据库结构与数据不变，仅替换镜像与容器名；建议先整库备份 |
 
-> 当前仓库末条迁移为 `0263_observe_whitelist_batch`（版本 1.4.10）。切换前请确认已有最新备份；各版 DDL 均做存在性判断，可在测试库重复执行验证。
+> 当前仓库末条迁移为 `0267_pm_requirement_items`（版本 1.5.0，迁移记录共 202 条）。切换前请确认已有最新备份；各版 DDL 均做存在性判断，可在测试库重复执行验证。
 
 ## 历史升级路径（已归档）
 

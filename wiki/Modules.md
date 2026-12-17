@@ -4,7 +4,7 @@
 
 ## 登录与账号
 
-- 登录（`index.html`）：账号密码 + 算术验证码；多角色账号先选身份再签发令牌。
+- 登录（`index.html`）：账号密码 + 算术验证码；多角色账号先选身份再签发令牌；登录页按分组展示 **15 张功能卡片**，桌面与窄屏均为响应式排列。
 - 首次改密（`password.html`）：一次性口令登录后强制改密，改完清空一次性口令文件。
 
 ## 等保主系统（MLPS）
@@ -19,14 +19,14 @@
 | 安全事件 | `mlps-sec-incidents.html`、`mlps-sec-stats.html`、`mlps-sec-reports.html`、`mlps-sec-feedback.html` | 事件台账、统计、上报、处置反馈单 |
 | 网络与边界 | `mlps-net-objects.html`、`mlps-net-topology.html`、`mlps-net-changes.html`、`mlps-net-access.html`、`mlps-net-checks.html` | 网络对象、拓扑版本、策略变更、远程接入、检查项 |
 | 制度与运维记录 | `mlps-records.html`、`mlps-form-home.html`、`mlps-form.html` | 制度评审、审批、巡检、培训、备份、外来人员等表单记录 |
-| 项目及预算 | `mlps-pm-budgets.html`、`mlps-pm-requirements.html`、`mlps-pm-projects.html`、`mlps-pm-survey.html`、`mlps-pm-procurement.html`、`mlps-pm-deliveries.html`、`mlps-pm-acceptance.html`、`mlps-pm-payments.html`、`mlps-pm-warranty.html`、`mlps-pm-dashboard.html`、`mlps-pm-budget-dashboard.html` | 预算编制、需求工单、市场调研、项目台账、采购协同、到货验收、验收、付款、质保预警、项目/预算看板 |
-| 工单与绩效 | `mlps-tickets.html`、`mlps-ticket-performance.html`、`mlps-kb.html` | 科室工单闭环、外部系统接入、工作量与绩效、知识库词条与审核入库；1.2.0 起绩效默认影子运行（只公示积分、不结算）；1.4.x 增加工单暂停计时（0261）、绩效手工调整（0262）、排序筛选、SQL 附件与附件压缩上传 |
+| 项目及预算 | `mlps-pm-flow.html`（项目全流程工作台）、`mlps-pm-budgets.html`、`mlps-pm-requirements.html`、`mlps-pm-projects.html`、`mlps-pm-survey.html`、`mlps-pm-procurement.html`、`mlps-pm-deliveries.html`、`mlps-pm-acceptance.html`、`mlps-pm-payments.html`、`mlps-pm-warranty.html`、`mlps-pm-dashboard.html`、`mlps-pm-budget-dashboard.html` | **项目全流程工作台（招采分离，1.5.0 重做，迁移 0264/0265/0267）**：预登记与正式工单同一单两阶段，预登记支持物资数量/单价/小计/合计；2 万/5 万/20 万金额阶梯（下限含本数）驱动院长办公会、党委会、委员会纪要按顺序分轮上传；20 万以上强制公开调研并上传公告截图与调研报告；移交包与报账包按勾选资料多次选择性导出（ZIP + Excel 清单，文件哈希/导出人/次数留痕）；合同签订后建立唯一项目，多供应商分别建单；验收后 ≥1000 元生成资产卡，网络/安全设备回链设备与加密账号台账。另有预算编制（95 条三级采购物资字典、选字典自动带出规格/单位/单价、Excel 模板导出导入）、需求工单、市场调研、项目台账、采购协同、到货验收、付款、质保预警与项目/预算看板 |
+| 工单与绩效 | `mlps-tickets.html`、`mlps-ticket-performance.html`、`mlps-kb.html` | 科室工单闭环、外部系统接入、工作量与绩效、知识库词条与审核入库；1.2.0 起绩效默认影子运行（只公示积分、不结算）；1.4.x 增加工单暂停计时（0261）、绩效手工调整（0262）、SQL 附件与附件压缩上传；1.5.0 工单列表按状态（受理/处理/暂停/待确认/完成/归档/取消）与处置时间倒序排列 |
 | 安全设备接入 | `mlps-observe-alerts.html`、`mlps-alert-agg.html` | 雷池 WAF / 深信服 SIP Syslog / SIP-Logger 采集的安全设备告警与事件；告警聚合（0257/0258 IP 索引）、处置状态筛选、批量转工单、批量加白（观察白名单 0255/0263） |
 | 值班排班 | `mlps-settings-duty.html` | 值班表、班次、节假日、按班派单（`gp_duty_*` 表，支持导入批次） |
 | 报表与导出 | `mlps-reports.html`、`mlps-exports.html`、`mlps-verify.html` | 报表、导出任务（`gp_export_job`）、校验码回查 |
 | 本系统审计 | `mlps-audit.html` | 原“审计日志”更名并升级：事件日志（检索/导出）、异常告警（扫描/处置）、审计报告（按月生成）；哈希链校验（`GET /api/mlps/audit/verify`） |
 | 应急代行 | `mlps-emergency.html` | 平台管理员申请限时授权、关闭授权；审计管理员事后复核 |
-| 系统设置 | `mlps-settings.html`、`mlps-settings-authz.html`、`mlps-settings-data-dict.html`、`mlps-settings-form-access.html`、`mlps-settings-ticket-perf.html`、`mlps-settings-waf.html`、`mlps-seals.html`、`mlps-settings-seals.html`、`mlps-settings-kb-category.html`、`mlps-settings-pm-budget.html` | 字典、角色授权矩阵、数据分类分级、表单权限、工单绩效规则与待定参数、WAF 接入配置、印章、知识库分类、预算科室字典 |
+| 系统设置 | `mlps-settings.html`、`mlps-settings-authz.html`、`mlps-settings-data-dict.html`、`mlps-settings-form-access.html`、`mlps-settings-ticket-perf.html`、`mlps-settings-waf.html`、`mlps-seals.html`、`mlps-settings-seals.html`、`mlps-settings-kb-category.html`、`mlps-settings-pm-budget.html` | 字典、角色授权矩阵、数据分类分级、表单权限、工单绩效规则与待定参数、WAF 接入配置、印章、知识库分类、预算科室字典与**采购物资字典（95 条三级分类，分类编码/排序码自动生成，支持名称/拼音简码/编码检索）** |
 | 外部上报终端 | `ticket-report.html` | 外部终端免登录上报工单（token 鉴权 + 截屏），可 iframe 嵌入工单中心 |
 
 ## 应急演练子系统（保留）
@@ -38,7 +38,7 @@
 | 协同 | `collab.html` | 角色协同与消息 |
 | 项目 | `projects.html` | 演练项目、参演角色 |
 | 证据 | `evidence.html` | 截图/文件取证 |
-| 复盘 | `replay.html` | 时间线与回放 |
+| 复盘 | `replay.html` | 时间线与时序回放：按项目与实际发生时间恢复 24 个节点时序，支持记录号直达；导调过程对话按真实节点、任务、操作人、完成时间与表单值幂等生成（迁移 0266） |
 | 考评 | `evaluation.html` | 自动评分与人工修正 |
 | 台账 | `ledger.html` | 演练台账 |
 | 知识库 | `knowledge.html` | 预案与制度条目 |

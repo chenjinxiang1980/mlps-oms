@@ -123,7 +123,7 @@ SWR_REPO="chenjinxiang/mlps-oms"
 GHCR_REGISTRY="${GHCR_HOST}/${GHCR_REPO}"
 SWR_REGISTRY="${SWR_HOST}/${SWR_REPO}"
 # 漏洞扫描 worker（独立 compose，不随主应用自动启动）：默认走远端仓库，避免依赖本地构建
-WORKER_VERSION="${WORKER_VERSION:-1.0.35}"
+WORKER_VERSION="${WORKER_VERSION:-1.0.37}"
 GHCR_WORKER_IMAGE="${GHCR_HOST}/chenjinxiang1980/mlps-oms-worker:${WORKER_VERSION}"
 SWR_WORKER_IMAGE="${SWR_HOST}/chenjinxiang/mlps-oms-worker:${WORKER_VERSION}"
 GHCR_IMAGE=""
@@ -150,7 +150,7 @@ COMPOSE_SHA256_X86_64="383ce6698cd5d5bbf958d2c8489ed75094e34a77d340404d9f32c4ae9
 COMPOSE_SHA256_AARCH64="6e9fbd5daa20dca5d7d89145081ae8155d68ef2928b497d9f85b54fe0f9dbb2c"
 
 # 当前交付版本：docs-only 仓库没有 VERSION 文件时使用；离线安装据此选择镜像标签。
-DEFAULT_APP_VERSION="1.4.5"
+DEFAULT_APP_VERSION="1.5.0"
 
 # ---------- 内嵌基线快照 ----------
 # 本段由 pack-offline.sh --embed-installer 整体重写（先剥离旧段再写，可重复执行）。
@@ -5192,7 +5192,7 @@ usage() {
                          worker 镜像 tar；离线时默认查找 *-worker-*.tar.gz
   --offline-dir <目录>   兼容旧离线包：额外从该目录的 images/、rpms/、bin/、baseline/ 取资源
   --snapshot <文件>      覆盖内嵌基线快照（默认使用脚本内嵌版本）
-  --version <版本>       覆盖版本号（默认 1.4.5，镜像标签与健康检查均以此为准）
+  --version <版本>       覆盖版本号（默认 1.5.0，镜像标签与健康检查均以此为准；在线安装优先按远端最新稳定 tag 自动解析）
   --image-source auto|ghcr|swr|local
                          应用镜像来源，默认 auto（探测连通性后选择，国内优先 SWR）
                            swr   = swr.cn-east-3.myhuaweicloud.com/chenjinxiang/mlps-oms:<版本>
